@@ -167,7 +167,7 @@
  
   /* PDF export view (hidden, off-screen) */
   #pdf-root{ position:fixed; top:0; left:-9999px; width:780px; background:#fff; }
-  .pdf-page{ width:780px; padding:40px 44px; background:#fff; position:relative; }
+  .pdf-page{ width:794px; min-height:1123px; padding:40px 44px; background:#fff; position:relative; box-sizing:border-box; }
   .pdf-border{ position:absolute; inset:14px; border:3px solid var(--purple); border-radius:18px; pointer-events:none; opacity:0.25;}
   .pdf-header{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
   .pdf-header svg{ width:54px; height:54px; }
@@ -986,14 +986,13 @@ async function exportPdf(c){
   const pdf = new jsPDF('p','pt','a4');
   const pageEls = root.querySelectorAll('.pdf-page');
   for(let i=0;i<pageEls.length;i++){
-    const canvas = await html2canvas(pageEls[i], { scale:2, backgroundColor:'#ffffff' });
+    const canvas = await html2canvas(pageEls[i], { scale:3, backgroundColor:'#ffffff' });
     const imgData = canvas.toDataURL('image/jpeg', 0.92);
     const pw = pdf.internal.pageSize.getWidth();
     const ph = pdf.internal.pageSize.getHeight();
-    const ratio = Math.min(pw/canvas.width, ph/canvas.height);
-    const w = canvas.width*ratio, h = canvas.height*ratio;
+    // fill full A4 page
     if(i>0) pdf.addPage();
-    pdf.addImage(imgData, 'JPEG', (pw-w)/2, 20, w, h);
+    pdf.addImage(imgData, 'JPEG', 0, 0, pw, ph);
   }
   pdf.save(`${(c.name||'report').replace(/\s+/g,'_')}_SpaceKidz_Progress_Report.pdf`);
   root.innerHTML = '';
